@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const GREETING = { alex: 'Love you, Alex', mom: 'Love you, Momma' };
   const OTHER = { alex: 'Mom', mom: 'Alex' };
-  const SCREENS = ['start', 'home', 'photo', 'send', 'sent', 'waiting', 'received', 'memories', 'door', 'brush'];
+  const SCREENS = ['start', 'home', 'photo', 'send', 'sent', 'waiting', 'received', 'memories', 'door', 'notify', 'brush'];
 
   const params = new URLSearchParams(location.search);
   let user = null;
@@ -53,6 +53,7 @@
     b.onclick = () => {
       try { localStorage.setItem('momma-user', b.dataset.user); } catch {}
       enter(b.dataset.user);
+      if (MommaCloud.on) askAboutNotifications();
     };
   }
   $('camera').onclick = $('take').onclick = () => show('photo');
@@ -132,6 +133,7 @@
         }
         step = 'received';
       }
+      MommaNotify.badge(!mine);
       if (['home', 'waiting', 'received'].includes(current) || (mine && ['photo', 'send'].includes(current))) {
         if (current !== step) show(step);
       } else if (current !== 'sent') today = step;  // don't pull them out of what they're doing
@@ -163,7 +165,26 @@
       return show('start');
     }
     enter(who);
+    askAboutNotifications();
   }
+
+  async function askAboutNotifications() {
+    if (await MommaNotify.shouldAsk() && ['home', 'waiting', 'received'].includes(current)) show('notify');
+  }
+  $('notify-on').onclick = async e => {
+    const button = e.currentTarget;
+    button.disabled = true;
+    try {
+      if (await MommaNotify.turnOn()) return show('today');
+      $('notify-text').textContent = 'You can turn them on later in your iPhone’s Settings';
+      button.hidden = true;
+      $('notify-later').textContent = 'Continue';
+    } catch (err) {
+      console.error(err);
+      $('notify-text').textContent = 'That didn’t work. Try again?';
+    } finally { button.disabled = false; }
+  };
+  $('notify-later').onclick = () => { MommaNotify.later(); show('today'); };
   $('try-again').onclick = openOnline;
   $('link').oninput = e => {                        // in case the Home Screen icon opens without the link
     const code = e.target.value.trim().match(/#(alex|mom)\.[\w-]{20,}$/);

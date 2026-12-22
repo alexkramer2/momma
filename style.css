@@ -156,8 +156,10 @@ nav { position: relative; width: 100%; margin-top: calc(31 * var(--u)); display:
 #memory .date { padding: calc(15.5 * var(--u)) calc(17 * var(--u)) calc(28 * var(--u)); }
 #memory .back { padding: calc(52 * var(--u)) calc(31 * var(--u)); }
 
-#door { align-items: center; padding-bottom: calc(97 * var(--u)); text-align: center; }
-#door .pill { flex: none; }
+#door, #notify { align-items: center; padding-bottom: calc(97 * var(--u)); text-align: center; }
+#door .pill, #notify .pill { flex: none; }
+#notify { padding-bottom: calc(48 * var(--u)); }
+#notify .retake { margin: calc(5 * var(--u)) 0 0; }
 #link-box { height: calc(88 * var(--u)); border-radius: 99px; }
 #link-box[hidden] { display: none; }
 #link { width: 100%; height: 100%; padding: 0 calc(28 * var(--u)); border: 0; border-radius: 99px; background: none; color: #fff; font: inherit; font-size: max(16px, calc(22 * var(--u))); text-align: center; }

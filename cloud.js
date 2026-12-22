@@ -81,5 +81,13 @@ window.MommaCloud = (() => {
     if (!today().mine) rows.unshift({ from: user, day: dayOf(new Date()), date: new Date(), path, message: message.trim() });
   }
 
-  return { on, signIn, load, today, send, addUrls, photos: () => rows };
+  async function call(name, values) {
+    const { data, error } = await db.rpc(name, values);
+    if (error) throw error;
+    return data;
+  }
+  const pushKey = () => call('push_key');
+  const saveDevice = ({ endpoint, keys }) => call('save_device', { endpoint, p256dh: keys.p256dh, auth: keys.auth, zone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+
+  return { on, pushKey, saveDevice, signIn, load, today, send, addUrls, photos: () => rows };
 })();
