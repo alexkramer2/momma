@@ -1,7 +1,7 @@
 // Moves between screens and remembers who is using this phone.
 (() => {
   const $ = id => document.getElementById(id);
-  const GREETING = { alex: 'Love you, Momma', mom: 'Love you, Alex' };
+  const GREETING = { alex: 'Love you, Alex', mom: 'Love you, Momma' };
   const OTHER = { alex: 'Mom', mom: 'Alex' };
   const SCREENS = ['start', 'home', 'photo', 'send', 'sent', 'waiting', 'received', 'memories', 'door', 'brush'];
 
