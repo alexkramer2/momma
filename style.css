@@ -1,13 +1,13 @@
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: #16181b; overflow: hidden; }
-body { display: grid; place-items: center; font-family: 'Londrina Solid', system-ui, sans-serif; font-weight: 300; color: #fff; }
+html, body { margin: 0; height: var(--screen, 100%); background: #16181b; overflow: hidden; }
+body { display: grid; place-items: start center; font-family: 'Londrina Solid', system-ui, sans-serif; font-weight: 300; color: #fff; }
 
 /* The still image sits behind the canvas, so it shows if WebGL is unavailable. */
 #phone {
   --top: env(safe-area-inset-top, 0px);
   --bottom: env(safe-area-inset-bottom, 0px);
   position: relative; overflow: hidden; container-type: size;
-  width: 100vw; height: 100vh; height: 100dvh;
+  width: 100vw; height: 100vh; height: var(--screen, 100dvh);
   background: url(background.jpg) center / cover;
 }
 #phone { touch-action: pan-x pan-y; }   /* scrolling only: pinching never zooms the whole app */
@@ -178,6 +178,7 @@ nav { position: relative; width: 100%; margin-top: calc(31 * var(--u)); display:
 
 /* On a computer, preview it at the Figma frame's proportions. */
 @media (min-width: 600px) {
+  body { place-items: center; }
   #phone { --top: 48px; height: min(881px, 96vh); width: auto; aspect-ratio: 410 / 881; border-radius: 44px; }
 }
 .pill:disabled { opacity: .4; cursor: default; }
