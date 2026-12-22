@@ -1,0 +1,11 @@
+# Publish only the app itself. The setup folder holds the private codes and must never be added.
+/*
+!/.gitignore
+!/index.html
+!/style.css
+!/*.js
+!/manifest.webmanifest
+!/background.jpg
+!/icons/
+!/vendor/
+.DS_Store

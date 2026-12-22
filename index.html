@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Momma</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- Home Screen app. The manifest has no start_url on purpose, so the icon opens the private link it was added from. -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/app-180.png">
+<link rel="icon" href="icons/app-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Momma">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@300;400&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="phone">
+  <canvas id="bg" aria-hidden="true"></canvas>
+
+  <!-- Shown once, the first time the app is opened. -->
+  <main id="start" class="screen" hidden>
+    <div class="logo"><img src="icons/dragonfly.svg" alt=""><span>MOMMA</span></div>
+    <p>Are you</p>
+    <button class="glass pill name" data-user="alex">Alex</button>
+    <p>or</p>
+    <button class="glass pill name" data-user="mom">Mom</button>
+  </main>
+
+  <main id="home" class="screen" hidden>
+    <header>
+      <img class="mark" src="icons/dragonfly-small.svg" alt="">
+      <h1 class="greeting"></h1>
+      <nav>
+        <div class="glass switch">
+          <span class="glass thumb"></span>
+          <button aria-label="Today" aria-current="page"><img src="icons/camera-small.svg" alt=""></button>
+          <button data-go="memories" aria-label="Memories"><img src="icons/album.svg" alt=""></button>
+        </div>
+        <button class="glass open-brush" data-go="brush" aria-label="Change color"><img src="icons/brush.svg" alt=""></button>
+      </nav>
+    </header>
+    <button id="camera" aria-label="Take today’s picture"><img src="icons/camera.svg" alt=""></button>
+    <button id="take" class="glass pill">Take today’s picture!</button>
+  </main>
+
+  <main id="photo" class="screen" hidden>
+    <button class="text-button" data-go="home">&lt; Go Back</button>
+    <img class="hero" src="icons/dragonfly-large.svg" alt="">
+    <button id="take-photo" class="glass pill">Take Photo</button>
+    <button id="upload" class="glass pill">Upload</button>
+    <!-- On an iPhone, "capture" opens the camera; without it, the photo library. -->
+    <input id="camera-input" type="file" accept="image/*" capture="environment" hidden>
+    <input id="library-input" type="file" accept="image/*" hidden>
+  </main>
+
+  <main id="send" class="screen" hidden>
+    <header>
+      <img class="mark" src="icons/dragonfly-small.svg" alt="">
+      <h1 class="greeting"></h1>
+    </header>
+    <figure class="card">
+      <img id="preview" alt="Your picture">
+      <p id="preview-error" hidden>That picture can’t be opened. Try another one.</p>
+      <figcaption id="today"></figcaption>
+    </figure>
+    <button class="retake" data-go="photo">Retake</button>
+    <div class="glass message-box"><textarea id="message" maxlength="150" placeholder="Type message..." aria-label="Message (optional)"></textarea></div>
+    <button id="send-button" class="glass pill">Send</button>
+  </main>
+
+  <main id="sent" class="screen" hidden>
+    <header>
+      <img class="mark" src="icons/dragonfly-small.svg" alt="">
+      <h1 class="greeting"></h1>
+      <nav>
+        <div class="glass switch">
+          <span class="glass thumb"></span>
+          <button aria-label="Today" aria-current="page"><img src="icons/camera-small.svg" alt=""></button>
+          <button data-go="memories" aria-label="Memories"><img src="icons/album.svg" alt=""></button>
+        </div>
+        <button class="glass open-brush" data-go="brush" aria-label="Change color"><img src="icons/brush.svg" alt=""></button>
+      </nav>
+    </header>
+    <p class="notice" role="status">Photo Sent!</p>
+    <button class="glass pill" data-go="waiting">Continue</button>
+  </main>
+
+  <main id="waiting" class="screen" hidden>
+    <header>
+      <img class="mark" src="icons/dragonfly-small.svg" alt="">
+      <h1 class="greeting"></h1>
+      <nav>
+        <div class="glass switch">
+          <span class="glass thumb"></span>
+          <button aria-label="Today" aria-current="page"><img src="icons/camera-small.svg" alt=""></button>
+          <button data-go="memories" aria-label="Memories"><img src="icons/album.svg" alt=""></button>
+        </div>
+        <button class="glass open-brush" data-go="brush" aria-label="Change color"><img src="icons/brush.svg" alt=""></button>
+      </nav>
+    </header>
+    <!-- Drawn and animated by dragonfly.js -->
+    <svg class="hero flying" viewBox="0 0 238.359 262.19" fill="#fff" aria-hidden="true"><path id="dragonfly"/></svg>
+    <p id="waiting-for" class="notice"></p>
+  </main>
+
+  <main id="received" class="screen" hidden>
+    <header>
+      <img class="mark" src="icons/dragonfly-small.svg" alt="">
+      <h1 class="greeting"></h1>
+      <nav>
+        <div class="glass switch">
+          <span class="glass thumb"></span>
+          <button aria-label="Today" aria-current="page"><img src="icons/camera-small.svg" alt=""></button>
+          <button data-go="memories" aria-label="Memories"><img src="icons/album.svg" alt=""></button>
+        </div>
+        <button class="glass open-brush" data-go="brush" aria-label="Change color"><img src="icons/brush.svg" alt=""></button>
+      </nav>
+    </header>
+    <!-- Swipe (or tap) to turn it over and read the message. -->
+    <button id="flip" class="flip">
+      <span class="face front"><img id="their-photo" alt="" draggable="false"><span class="date"></span></span>
+      <span class="face back"><span class="date"></span><span class="words"></span></span>
+    </button>
+    <p id="received-from" class="notice"></p>
+    <div class="pair">
+      <button id="save" class="glass pill" disabled>Save</button>
+      <button id="share" class="glass pill" disabled>Share</button>
+    </div>
+  </main>
+
+  <main id="memories" class="screen" hidden>
+    <header>
+      <img class="mark" src="icons/dragonfly-small.svg" alt="">
+      <h1 class="greeting"></h1>
+      <nav>
+        <!-- Tap to switch the photos between received (envelope) and sent (paper plane). -->
+        <button id="direction" class="glass">
+          <svg class="received-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 5.2h14.8L12 11.4z"/><path d="M3.4 8.6 12 15.6l8.6-7V17a1.8 1.8 0 0 1-1.8 1.8H5.2A1.8 1.8 0 0 1 3.4 17z"/></svg>
+          <svg class="sent-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 3.2 3.4 9.9l5.4 2.7z"/><path d="M20.8 3.6 11.4 15.2l2.7 5.4z"/></svg>
+        </button>
+        <div class="glass switch on-album">
+          <span class="glass thumb"></span>
+          <button data-go="today" aria-label="Today"><img src="icons/camera-small.svg" alt=""></button>
+          <button aria-label="Memories" aria-current="page"><img src="icons/album.svg" alt=""></button>
+        </div>
+        <button class="glass open-brush" data-go="brush" aria-label="Change color"><img src="icons/brush.svg" alt=""></button>
+      </nav>
+    </header>
+    <div class="when">
+      <label class="picker"><span id="month-name"></span><select id="month" aria-label="Month"></select></label>
+      <label class="picker"><span id="year-name"></span><select id="year" aria-label="Year"></select></label>
+    </div>
+    <div id="grid" class="grid"></div>
+    <p id="no-memories" class="notice" hidden>No photos yet</p>
+
+    <!-- An opened photo: grows out of its square. Tap outside it to close. -->
+    <div id="viewer" tabindex="-1" role="dialog" aria-modal="true" aria-label="Opened photo" hidden>
+      <button id="dim" aria-label="Close photo"></button>
+      <div id="opened">
+        <button id="memory" class="flip">
+          <span class="face front"><img alt="" draggable="false"><span class="date"></span></span>
+          <span class="face back"><span class="date"></span><span class="words"></span></span>
+        </button>
+      </div>
+      <div id="memory-buttons" class="pair">
+        <button id="memory-save" class="glass pill" disabled>Save</button>
+        <button id="memory-share" class="glass pill" disabled>Share</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Only seen if the app was opened without a private link, or without a connection. -->
+  <main id="door" class="screen" hidden>
+    <p id="door-text" class="notice"></p>
+    <div id="link-box" class="glass message-box"><input id="link" type="url" placeholder="Or paste it here" aria-label="Paste your private link" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <button id="try-again" class="glass pill">Try Again</button>
+  </main>
+
+  <main id="brush" class="screen" hidden>
+    <button class="text-button" data-go="back">&lt; Go Back</button>
+    <h1 id="theme-name" aria-live="polite"></h1>
+    <div id="colors" class="glass" role="group" aria-label="Colors"></div>
+  </main>
+</div>
+<script src="themes.js?v=1"></script>
+<script src="background.js?v=1"></script>
+<script src="brush.js?v=1"></script>
+<script src="dragonfly.js?v=1"></script>
+<script src="config.js?v=1"></script>
+<script src="vendor/supabase.js"></script>
+<script src="cloud.js?v=1"></script>
+<script src="preview-data.js?v=1"></script>
+<script src="zoom.js?v=1"></script>
+<script src="card.js?v=1"></script>
+<script src="save.js?v=1"></script>
+<script src="memories.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

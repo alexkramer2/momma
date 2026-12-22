@@ -1,0 +1,183 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #16181b; overflow: hidden; }
+body { display: grid; place-items: center; font-family: 'Londrina Solid', system-ui, sans-serif; font-weight: 300; color: #fff; }
+
+/* The still image sits behind the canvas, so it shows if WebGL is unavailable. */
+#phone {
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  position: relative; overflow: hidden; container-type: size;
+  width: 100vw; height: 100vh; height: 100dvh;
+  background: url(background.jpg) center / cover;
+}
+#phone { touch-action: pan-x pan-y; }   /* scrolling only: pinching never zooms the whole app */
+.zoomed { position: absolute; z-index: 2; object-fit: cover; transform-origin: 0 0; pointer-events: none; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.screen {
+  /* One Figma pixel (410 x 881 frame), scaled to fit whichever iPhone this is. */
+  --u: min(100cqw / 410, 100cqh / 881);
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  padding: calc(var(--top) + 16px) 24px calc(var(--bottom) + 32px);
+}
+.screen[hidden] { display: none; }
+/* A faint shade over the moving colors keeps white text readable in every theme. */
+.screen { background: #00000026; }
+@keyframes appear { from { opacity: 0; } }
+
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+/* Glass: light comes from the top left, so it catches that edge and the one across from it,
+   fades along the sides, and leaves a soft glow just inside. */
+.glass { position: relative; background: linear-gradient(135deg, #ffffff3b, #d9d9d92b 45%, #d9d9d92e);
+  box-shadow: inset 0 0 calc(9 * var(--u)) #ffffff14, inset 1.5px 1.5px 3px -1.5px #ffffff73, inset -1.5px -1.5px 3px -1.5px #ffffff73;
+  -webkit-backdrop-filter: blur(8px) saturate(1.35) brightness(1.06); backdrop-filter: blur(8px) saturate(1.35) brightness(1.06); }
+.glass::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(135deg, #fff, #ffffff8c 20%, #ffffff40 50%, #ffffff8c 80%, #fff);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }   /* keeps only the thin rim */
+.glass .glass { -webkit-backdrop-filter: none; backdrop-filter: none; }   /* the lit half of the switch: already on glass */
+
+.pill { width: 100%; height: calc(88 * var(--u)); border-radius: 99px; font-size: calc(36 * var(--u)); text-shadow: 0 1px 10px #0007; }
+.pill:active, #camera:active { opacity: .75; }
+img { display: block; }
+
+/* Start: who is using this phone? */
+#start { align-items: center; padding-top: calc(var(--top) + 44 * var(--u)); padding-bottom: calc(100 * var(--u)); }
+#start p { margin: calc(14 * var(--u)) 0; font-size: calc(36 * var(--u)); line-height: calc(43 * var(--u)); text-shadow: 0 1px 10px #0007; }
+#start .logo + p { margin-top: auto; margin-bottom: calc(40 * var(--u)); }
+#start .name { flex: none; height: calc(114 * var(--u)); font-size: calc(64 * var(--u)); font-weight: 400; }
+.logo { position: relative; flex: none; width: calc(148 * var(--u)); height: calc(149 * var(--u)); }
+.logo img { position: absolute; left: calc(19 * var(--u)); top: calc(14.4 * var(--u)); width: calc(110 * var(--u)); height: calc(134.08 * var(--u)); transform: rotate(19.24deg); }
+.logo span { position: absolute; left: 0; right: 0; top: calc(125 * var(--u)); text-align: center; font-size: calc(20 * var(--u)); line-height: calc(24 * var(--u)); font-weight: 400; }
+
+/* Home: today's picture */
+#home, #sent, #waiting, #received { align-items: center; padding-top: calc(var(--top) + 6px); padding-bottom: calc(97 * var(--u)); }
+.screen header { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.mark { width: calc(40.02 * var(--u)); height: calc(48.78 * var(--u)); margin: calc(5 * var(--u)) 0 calc(-8 * var(--u)); transform: rotate(19.24deg); }
+.greeting { margin: 0; font-size: calc(50 * var(--u)); line-height: calc(59 * var(--u)); font-weight: 300; white-space: nowrap; text-shadow: 0 1px 14px #0007; }
+nav { position: relative; width: 100%; margin-top: calc(31 * var(--u)); display: flex; justify-content: center; }
+.switch { display: flex; width: calc(237 * var(--u)); height: calc(47.26 * var(--u)); border-radius: 33px; }
+/* The lit half. It sits under the icons and slides across when the page changes (see show in app.js). */
+.thumb { position: absolute; inset: 0 50% 0 0; border-radius: 33px; }
+.on-album .thumb { inset: 0 0 0 50%; }
+.switch button { position: relative; flex: 1; border-radius: 33px; display: grid; place-items: center; }
+.switch button:first-of-type img { width: calc(37.4 * var(--u)); height: calc(25.42 * var(--u)); }
+.switch button:last-of-type img { width: calc(33.68 * var(--u)); height: calc(30.39 * var(--u)); }
+.open-brush { background: none; position: absolute; right: calc(-3 * var(--u)); top: 0; border-radius: 50%; }
+.open-brush img { width: calc(47 * var(--u)); height: calc(47 * var(--u)); }
+#camera { margin: auto; filter: drop-shadow(0 2px 14px #0004); }
+#camera img { width: calc(194.2 * var(--u)); height: calc(132.03 * var(--u)); }
+
+/* Sent: confirmation */
+.notice { margin: auto; font-size: calc(36 * var(--u)); text-shadow: 0 1px 10px #0007; }
+
+/* Waiting for the other person's photo */
+#waiting { padding-bottom: calc(152 * var(--u)); }
+#waiting .hero { flex: none; margin: auto 0 0; }
+#waiting .notice { margin: 0 0 auto; white-space: nowrap; }
+
+/* The dragonfly gently hovers; dragonfly.js moves its wings. */
+.flying { overflow: visible; animation: hover 5s ease-in-out infinite; }
+@keyframes hover {
+  0%, 100% { transform: translate(0, 5px) rotate(-1.5deg); }
+  50% { transform: translate(3px, -7px) rotate(1.5deg); }
+}
+
+/* Received: their photo, with the message on the back */
+#received { padding-bottom: max(calc(45 * var(--u)), calc(var(--bottom) + 8px)); }
+#received .notice { margin: calc(40 * var(--u)) 0 calc(28 * var(--u)); white-space: nowrap; }
+.pair { display: flex; gap: calc(16 * var(--u)); width: 100%; margin-bottom: auto; }
+.pair .pill { flex: 1; width: auto; height: calc(64 * var(--u)); min-height: 44px; font-size: calc(30 * var(--u)); }
+.flip { position: relative; flex: none; width: calc(258 * var(--u)); height: calc(330.37 * var(--u)); margin: auto 0 0; --turn: 0deg; transform: perspective(1000px) rotateY(var(--turn)); transform-style: preserve-3d; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform .6s cubic-bezier(.4, 0, .2, 1); }
+.flip.dragging { transition: none; }   /* follows the finger exactly */
+.flip.plain { cursor: default; color: inherit; }
+.flip.peek { animation: peek 1.1s ease-in-out .7s; }   /* a small turn on arrival hints that there is a back */
+@keyframes peek { 45% { transform: perspective(1000px) rotateY(32deg); } }
+.face { position: absolute; inset: 0; overflow: hidden; border-radius: calc(20 * var(--u)); background: #000; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.face img { width: 100%; height: 100%; object-fit: cover; }
+.face .date { position: absolute; inset: 0 0 auto; padding: calc(10 * var(--u)) calc(13 * var(--u)) calc(24 * var(--u)); text-align: left; font-size: calc(20 * var(--u)); }
+.front .date { background: linear-gradient(#0009, #0000); }
+.back { transform: rotateY(180deg); display: grid; place-items: center; padding: calc(44 * var(--u)) calc(24 * var(--u)); }
+.words { max-width: 100%; font-size: calc(24 * var(--u)); line-height: 1.2; white-space: pre-line; overflow-wrap: anywhere; }
+
+/* Photo: take one or choose one */
+#photo { align-items: center; padding-bottom: calc(97 * var(--u)); }
+.hero { width: calc(238.36 * var(--u)); height: calc(262.19 * var(--u)); margin: auto; }
+#photo .pill { flex: none; }
+#photo .pill + .pill { margin-top: calc(16 * var(--u)); }
+
+/* Send: check the picture, add a message */
+#send { align-items: center; padding-top: calc(var(--top) + 6px); padding-bottom: max(calc(45 * var(--u)), calc(var(--bottom) + 8px)); }
+.card { position: relative; flex: none; width: calc(258 * var(--u)); height: calc(330.37 * var(--u)); margin: auto 0 0; border-radius: calc(20 * var(--u)); overflow: hidden; background: #000; }
+.card img { width: 100%; height: 100%; object-fit: cover; }
+.card img[hidden] { display: none; }
+.card p { position: absolute; inset: 0; margin: 0; padding: 24px; display: grid; place-items: center; text-align: center; font-size: 20px; }
+.card p[hidden] { display: none; }
+.card figcaption { position: absolute; inset: 0 0 auto; padding: calc(10 * var(--u)) calc(13 * var(--u)) calc(24 * var(--u)); font-size: calc(20 * var(--u)); background: linear-gradient(#0009, #0000); }
+.retake { min-height: 44px; padding: 0 24px; margin: calc(5 * var(--u)) 0 auto; font-size: calc(24 * var(--u)); text-shadow: 0 1px 10px #0007; }
+.message-box { flex: none; width: 100%; height: calc(117 * var(--u)); border-radius: calc(23 * var(--u)); }
+#message { display: block; width: 100%; height: 100%; border: 0; background: none; padding: calc(15 * var(--u)) calc(18 * var(--u)); border-radius: calc(23 * var(--u)); resize: none; color: #fff; font: inherit; font-size: max(16px, calc(20 * var(--u))); line-height: 1.25; text-shadow: 0 1px 8px #0007; }
+#message::placeholder { color: #ffffffc0; }
+#message:focus { outline: none; }
+.message-box:focus-within::before { background: #fff; }
+#send-button { flex: none; margin-top: calc(32 * var(--u)); }
+
+/* Memories: every photo, one month at a time */
+#memories { align-items: center; padding-top: calc(var(--top) + 6px); padding-bottom: 0; }
+#memories header { flex: none; }
+#direction { position: absolute; left: calc(-3 * var(--u)); top: 0; width: calc(47 * var(--u)); height: calc(47 * var(--u)); border-radius: 50%; }
+#direction svg { position: absolute; inset: 0; margin: auto; width: calc(29 * var(--u)); height: calc(29 * var(--u)); fill: #fff; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; transition: opacity .25s, transform .35s cubic-bezier(.3, 1.4, .5, 1); }
+#direction:not(.sent) .sent-icon { opacity: 0; transform: translate(-40%, 40%) scale(.5); }
+#direction.sent .received-icon { opacity: 0; transform: scale(.5); }
+.when { flex: none; display: flex; justify-content: center; gap: calc(45 * var(--u)); margin: calc(50 * var(--u)) 0 calc(29 * var(--u)); font-size: calc(32 * var(--u)); text-shadow: 0 1px 10px #0007; }
+/* The words are what you see; the iPhone's own picker sits invisibly on top of them. */
+.picker { position: relative; display: grid; place-items: center; min-height: 44px; border-radius: 12px; }
+.picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+.picker:focus-within:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 4px; }
+.grid { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: max-content; gap: calc(16 * var(--u)); align-content: start; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: calc(20 * var(--u)) 0 calc(var(--bottom) + 32px); -webkit-mask-image: linear-gradient(#0000, #000 calc(20 * var(--u))); mask-image: linear-gradient(#0000, #000 calc(20 * var(--u))); }
+.grid::-webkit-scrollbar { display: none; }
+.grid[hidden], .notice[hidden] { display: none; }
+.grid.swap { animation: appear .35s ease; }
+.grid button { border-radius: calc(20 * var(--u)); overflow: hidden; background: #d9d9d933; }
+.grid button:focus-visible { outline-offset: -3px; }
+.grid img { width: 100%; height: auto; aspect-ratio: 110 / 141; object-fit: cover; }   /* the picture sets the row height */
+
+/* An opened memory */
+/* The card sits where the design has it, or a little higher if the buttons need the room. */
+#viewer { --card-top: min(calc(var(--top) + 291 * var(--u)), calc(100cqh - var(--bottom) - 8px - 508 * var(--u))); position: absolute; inset: 0; z-index: 1; outline: none; }
+#viewer[hidden] { display: none; }
+#dim { position: absolute; inset: 0; width: 100%; height: 100%; background: #0009; cursor: default; }
+#dim:focus-visible { outline-offset: -6px; }
+#opened { position: absolute; left: calc(50% - 164 * var(--u)); top: var(--card-top); width: calc(328 * var(--u)); height: calc(420 * var(--u)); transform-origin: 0 0; }
+#memory-buttons { position: absolute; left: calc(50% - 164 * var(--u)); top: calc(var(--card-top) + 444 * var(--u)); width: calc(328 * var(--u)); margin: 0; }
+#memory { display: block; width: 100%; height: 100%; margin: 0; }
+#memory .date { padding: calc(15.5 * var(--u)) calc(17 * var(--u)) calc(28 * var(--u)); }
+#memory .back { padding: calc(52 * var(--u)) calc(31 * var(--u)); }
+
+#door { align-items: center; padding-bottom: calc(97 * var(--u)); text-align: center; }
+#door .pill { flex: none; }
+#link-box { height: calc(88 * var(--u)); border-radius: 99px; }
+#link-box[hidden] { display: none; }
+#link { width: 100%; height: 100%; padding: 0 calc(28 * var(--u)); border: 0; border-radius: 99px; background: none; color: #fff; font: inherit; font-size: max(16px, calc(22 * var(--u))); text-align: center; }
+#link::placeholder { color: #ffffffc0; }
+#link:focus { outline: none; }
+.pill[hidden] { display: none; }
+
+/* Brush: pick a color */
+/* Soft shadows keep white text readable when light colors drift behind it. */
+.text-button { align-self: flex-start; min-height: 44px; margin-left: calc(11 * var(--u)); font-size: calc(32 * var(--u)); text-shadow: 0 1px 10px #0007; }
+#theme-name { flex: 1; display: grid; place-items: center; margin: 0; font-size: 72px; font-weight: 400; text-shadow: 0 2px 24px #0008; }
+
+#colors { display: grid; grid-template-columns: repeat(5, 48px); justify-content: space-evenly; row-gap: 20px; padding: 24px 8px; border-radius: 44px; }
+#colors button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #ffffff80; transition: transform .2s; }
+#colors button[aria-pressed=true] { border-color: #fff; box-shadow: 0 0 0 3px #ffffff80; transform: scale(1.1); }
+
+@media (prefers-reduced-motion: reduce) { .flying, .flip.peek { animation: none; } .flip { transition: none; } .grid.swap { animation: none; } #direction svg { transition: none; } #colors button { transition: none; } }
+
+/* On a computer, preview it at the Figma frame's proportions. */
+@media (min-width: 600px) {
+  #phone { --top: 48px; height: min(881px, 96vh); width: auto; aspect-ratio: 410 / 881; border-radius: 44px; }
+}
+.pill:disabled { opacity: .4; cursor: default; }
