@@ -59,7 +59,8 @@ window.MommaCloud = (() => {
     return photos;
   }
 
-  // Phone photos are huge; a smaller JPEG still looks sharp and lets free storage last for years.
+  // Phone photos are huge; a smaller JPEG still looks sharp on a phone. At about 0.45 MB each, the free 1 GB
+  // holds roughly a year and a half of photos from four people. On a bigger plan this could go back to 1800, 0.84.
   function shrink(img, longest, quality) {
     const scale = Math.min(1, longest / Math.max(img.naturalWidth, img.naturalHeight));
     const c = Object.assign(document.createElement('canvas'), { width: Math.round(img.naturalWidth * scale), height: Math.round(img.naturalHeight * scale) });
@@ -70,7 +71,7 @@ window.MommaCloud = (() => {
   async function send(img, message) {
     await img.decode();
     const path = `${user}/${crypto.randomUUID()}.jpg`;
-    const files = [[path, await shrink(img, 1800, 0.84)], [small(path), await shrink(img, 480, 0.8)]];
+    const files = [[path, await shrink(img, 1500, 0.8)], [small(path), await shrink(img, 480, 0.8)]];
     for (const [name, blob] of files) {
       const { error } = await db.storage.from('photos').upload(name, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
       if (error) throw error;
