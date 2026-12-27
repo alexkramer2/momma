@@ -9,14 +9,14 @@ window.MommaCloud = (() => {
   let user = null, rows = [];
   const signed = new Map();                         // path -> { url, until }
 
-  // A private link ends in #alex.code or #mom.code. The code is that person's password.
-  // Resolves to 'alex' or 'mom', or null if there is no working link. Throws if there is no connection.
+  // A private link ends in #name.code, like #alex.code. The code is that person's password.
+  // Resolves to that name (see people.js), or null if there is no working link. Throws if there is no connection.
   async function signIn() {
-    const link = location.hash.match(/^#(alex|mom)\.([\w-]{20,})$/);
+    const link = location.hash.match(/^#([a-z]+)\.([\w-]{20,})$/);
     const { data: { session } } = await db.auth.getSession();
     const known = session?.user.email.split('@')[0];
     if (known && (!link || link[1] === known)) return user = known;
-    if (!link) return null;
+    if (!link || !Object.hasOwn(MOMMA_PEOPLE, link[1])) return null;
     const { error } = await db.auth.signInWithPassword({ email: `${link[1]}@example.com`, password: link[2] });
     if (!error) return user = link[1];
     if (error.status === 400) return null;          // wrong code

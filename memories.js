@@ -1,9 +1,9 @@
 // The memory collection: a grid of every photo in the chosen month, newest first.
-// Each memory: { date: Date, from: 'alex' | 'mom', url, message }
+// Each memory: { date: Date, from: a name from people.js, url, message }
 (() => {
   const $ = id => document.getElementById(id);
   const MONTHS = Array.from({ length: 12 }, (_, m) => new Date(2026, m, 1).toLocaleString('en-US', { month: 'long' }));
-  const NAMES = { alex: 'Alex', mom: 'Mom' };
+  const nameOf = who => MOMMA_PEOPLE[who].name;
 
   let memories = [];
   let year, month;
@@ -39,7 +39,7 @@
       const img = new Image();
       img.loading = 'lazy';
       img.decoding = 'async';
-      img.alt = `${NAMES[m.from]}’s photo, ${MONTHS[month]} ${m.date.getDate()}`;
+      img.alt = `${nameOf(m.from)}’s photo, ${MONTHS[month]} ${m.date.getDate()}`;
       if (m.url) img.src = m.url;
       else waiting.push([m, img]);
       tile.append(img);
@@ -83,7 +83,7 @@
   function openPhoto(m, tile) {
     if (openTile || !m.url) return;
     openTile = tile;
-    card.show({ ...m, title: m.from === user ? 'Your photo' : `Photo from ${NAMES[m.from]}` });
+    card.show({ ...m, title: m.from === user ? 'Your photo' : `Photo from ${nameOf(m.from)}` });
     prepareFile(m.full ?? m.url, m.date);
     viewer.hidden = false;
     for (const e of behind) e.inert = true;

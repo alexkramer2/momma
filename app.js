@@ -1,8 +1,8 @@
 // Moves between screens and remembers who is using this phone.
 (() => {
   const $ = id => document.getElementById(id);
-  const GREETING = { alex: 'Love you, Alex', mom: 'Love you, Momma' };
-  const OTHER = { alex: 'Mom', mom: 'Alex' };
+  const PEOPLE = window.MOMMA_PEOPLE;
+  const otherName = who => PEOPLE[PEOPLE[who].other].name;
   const SCREENS = ['start', 'home', 'photo', 'send', 'sent', 'waiting', 'received', 'memories', 'door', 'notify', 'brush'];
 
   const params = new URLSearchParams(location.search);
@@ -42,9 +42,9 @@
 
   function enter(who) {
     user = who;
-    for (const h of document.querySelectorAll('.greeting')) h.textContent = GREETING[who];
-    $('waiting-for').textContent = `Waiting for ${OTHER[who]}’s Photo`;
-    $('received-from').textContent = `${OTHER[who]} Sent you a photo!`;
+    for (const h of document.querySelectorAll('.greeting')) h.textContent = PEOPLE[who].title;
+    $('waiting-for').textContent = `Waiting for ${otherName(who)}’s Photo`;
+    $('received-from').textContent = `${otherName(who)} Sent you a photo!`;
     show(MommaCloud.on && MommaCloud.today().mine ? 'waiting' : 'home');
     refresh();
   }
@@ -114,7 +114,7 @@
   const theirCard = MommaCard.create($('flip'));
   const prepareFile = MommaSave($('save'), $('share'));
   function receive({ url, full = url, message, date }) {
-    theirCard.show({ url, full, message, date, title: `Photo from ${OTHER[user]}`, peek: true });
+    theirCard.show({ url, full, message, date, title: `Photo from ${otherName(user)}`, peek: true });
     prepareFile(full, date);
   }
 
@@ -161,7 +161,11 @@
       return show('door');
     }
     if (user !== who) {                             // first time: the welcome screen
-      for (const b of document.querySelectorAll('[data-user]')) b.dataset.user = who;    // the link already knows who this is
+      const pair = [who, PEOPLE[who].other].sort((a, b) => (PEOPLE[a].name === 'Mom') - (PEOPLE[b].name === 'Mom'));   // Mom goes second
+      document.querySelectorAll('[data-user]').forEach((b, i) => {
+        b.textContent = PEOPLE[pair[i]].name;
+        b.dataset.user = who;                       // the link already knows who this is
+      });
       return show('start');
     }
     enter(who);
@@ -187,7 +191,7 @@
   $('notify-later').onclick = () => { MommaNotify.later(); show('today'); };
   $('try-again').onclick = openOnline;
   $('link').oninput = e => {                        // in case the Home Screen icon opens without the link
-    const code = e.target.value.trim().match(/#(alex|mom)\.[\w-]{20,}$/);
+    const code = e.target.value.trim().match(/#[a-z]+\.[\w-]{20,}$/);
     if (!code) return;
     e.target.value = '';
     if (location.hash === code[0]) openOnline(); else location.hash = code[0];
@@ -195,11 +199,11 @@
   addEventListener('hashchange', openOnline);       // a private link opened while the app is already open
 
   if (MommaCloud.on) openOnline();
-  else if (Object.hasOwn(GREETING, user ?? '')) enter(user);
+  else if (Object.hasOwn(PEOPLE, user ?? '')) enter(user);
   else show('start');
 
   // PREVIEW ONLY: ?received=mom shows what Mom sees when Alex's photo arrives (and ?received=alex the reverse).
-  if (!MommaCloud.on && Object.hasOwn(GREETING, params.get('received') ?? '')) {
+  if (!MommaCloud.on && Object.hasOwn(PEOPLE, params.get('received') ?? '')) {
     enter(params.get('received'));
     const sample = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 770"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#5b6fa8"/><stop offset=".55" stop-color="#f2a37c"/><stop offset=".75" stop-color="#ffd9a0"/></linearGradient></defs><rect width="600" height="770" fill="url(#s)"/><circle cx="390" cy="480" r="70" fill="#fff1cf"/><path d="M0 560Q160 470 330 550T600 520V770H0Z" fill="#5d5578"/><path d="M0 650Q200 570 380 640T600 620V770H0Z" fill="#38365a"/></svg>`;
     const art = new Image();
